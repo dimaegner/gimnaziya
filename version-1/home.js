@@ -98,18 +98,14 @@ life.addEventListener('pointerleave', () => {
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
 const headerPause = document.querySelector('#header-motion');
-const portraitPause = document.querySelector('#portrait-motion');
 const portraitImages = [...document.querySelectorAll('.memory-portraits img')];
-const portraitSets = [
-  portraitImages.map(img => [img.getAttribute('src'), img.alt]),
-  [
+const alternatePortraits = [
     ['assets/memory-portrait-4.jpg', 'Акатьев Александр Иванович'],
     ['assets/memory-portrait-5.jpg', 'Докторова Вера Тимофеевна'],
     ['assets/memory-portrait-6.jpg', 'Екимов Юрий Григорьевич'],
-  ],
 ];
 let portraitsInView = false;
-let portraitBatch = 0;
+let portraitsChanged = false;
 let portraitTimer;
 let portraitChanging = false;
 
@@ -127,23 +123,21 @@ function bindMotionToggle(button, update) {
 bindMotionToggle(headerPause, () => {
   document.querySelector('.header-pattern').classList.toggle('motion-paused', motionPaused(headerPause));
 });
-bindMotionToggle(portraitPause, schedulePortraitChange);
 
 function canChangePortraits() {
-  return portraitsInView && !document.hidden && !motionPreference.matches && !motionPaused(portraitPause);
+  return portraitsInView && !document.hidden && !motionPreference.matches && !portraitsChanged;
 }
 
 function schedulePortraitChange() {
   clearTimeout(portraitTimer);
-  if (canChangePortraits() && !portraitChanging) portraitTimer = setTimeout(changePortraitBatch, 6500);
+  if (canChangePortraits() && !portraitChanging) portraitTimer = setTimeout(changePortraitBatch, 2400);
 }
 
 async function changePortraitBatch() {
   if (!canChangePortraits()) return;
   portraitChanging = true;
-  const nextBatch = 1 - portraitBatch;
   try {
-    const next = portraitSets[nextBatch];
+    const next = alternatePortraits;
     await Promise.all(next.map(([src]) => {
       const image = new Image();
       image.src = src;
@@ -157,7 +151,7 @@ async function changePortraitBatch() {
       exit.cancel();
       await img.animate([{opacity: 0}, {opacity: 1}], {duration: 420, easing: 'ease-out'}).finished;
     }));
-    portraitBatch = nextBatch;
+    portraitsChanged = true;
   } catch {
     // Keep the visible portraits if the next set cannot be loaded.
   } finally {
@@ -168,7 +162,6 @@ async function changePortraitBatch() {
 
 function updateMotionPreference() {
   headerPause.hidden = motionPreference.matches;
-  portraitPause.hidden = motionPreference.matches;
   schedulePortraitChange();
 }
 

@@ -186,4 +186,4 @@ html.readable.large-text{font-size:200%}
 .motion-toggle{border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;padding:5px 10px;font-size:.875rem}
 .motion-toggle[aria-pressed="true"]{text-decoration:underline}
 #header-motion{position:absolute;top:10px;right:var(--gutter)}
-#portrait-motion:focus-visible{outline-color:currentColor}
+
