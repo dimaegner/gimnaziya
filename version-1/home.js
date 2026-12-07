@@ -94,3 +94,88 @@ life.addEventListener('pointerleave', () => {
   pointerX = undefined;
   pointerY = undefined;
 });
+
+
+const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+const headerPause = document.querySelector('#header-motion');
+const portraitPause = document.querySelector('#portrait-motion');
+const portraitImages = [...document.querySelectorAll('.memory-portraits img')];
+const portraitSets = [
+  portraitImages.map(img => [img.getAttribute('src'), img.alt]),
+  [
+    ['assets/memory-portrait-4.jpg', 'Акатьев Александр Иванович'],
+    ['assets/memory-portrait-5.jpg', 'Докторова Вера Тимофеевна'],
+    ['assets/memory-portrait-6.jpg', 'Екимов Юрий Григорьевич'],
+  ],
+];
+let portraitsInView = false;
+let portraitBatch = 0;
+let portraitTimer;
+let portraitChanging = false;
+
+function motionPaused(button) {
+  return button.getAttribute('aria-pressed') === 'true';
+}
+
+function bindMotionToggle(button, update) {
+  button.addEventListener('click', () => {
+    button.setAttribute('aria-pressed', String(!motionPaused(button)));
+    update();
+  });
+}
+
+bindMotionToggle(headerPause, () => {
+  document.querySelector('.header-pattern').classList.toggle('motion-paused', motionPaused(headerPause));
+});
+bindMotionToggle(portraitPause, schedulePortraitChange);
+
+function canChangePortraits() {
+  return portraitsInView && !document.hidden && !motionPreference.matches && !motionPaused(portraitPause);
+}
+
+function schedulePortraitChange() {
+  clearTimeout(portraitTimer);
+  if (canChangePortraits() && !portraitChanging) portraitTimer = setTimeout(changePortraitBatch, 6500);
+}
+
+async function changePortraitBatch() {
+  if (!canChangePortraits()) return;
+  portraitChanging = true;
+  const nextBatch = 1 - portraitBatch;
+  try {
+    const next = portraitSets[nextBatch];
+    await Promise.all(next.map(([src]) => {
+      const image = new Image();
+      image.src = src;
+      return image.decode();
+    }));
+    if (!canChangePortraits()) return;
+    await Promise.all(portraitImages.map(async (img, index) => {
+      const exit = img.animate([{opacity: 1}, {opacity: 0}], {duration: 260, delay: index * 220, fill: 'forwards'});
+      await exit.finished;
+      [img.src, img.alt] = next[index];
+      exit.cancel();
+      await img.animate([{opacity: 0}, {opacity: 1}], {duration: 420, easing: 'ease-out'}).finished;
+    }));
+    portraitBatch = nextBatch;
+  } catch {
+    // Keep the visible portraits if the next set cannot be loaded.
+  } finally {
+    portraitChanging = false;
+    schedulePortraitChange();
+  }
+}
+
+function updateMotionPreference() {
+  headerPause.hidden = motionPreference.matches;
+  portraitPause.hidden = motionPreference.matches;
+  schedulePortraitChange();
+}
+
+new IntersectionObserver(([entry]) => {
+  portraitsInView = entry.isIntersecting;
+  schedulePortraitChange();
+}, {threshold: .25}).observe(document.querySelector('.memory-portraits'));
+document.addEventListener('visibilitychange', schedulePortraitChange);
+motionPreference.addEventListener('change', updateMotionPreference);
+updateMotionPreference();
