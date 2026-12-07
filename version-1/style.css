@@ -171,5 +171,5 @@ html.readable.large-text{font-size:200%}
 }
 
 .memory{position:relative;isolation:isolate}
-.memory::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/memory-star.png) no-repeat max(0px,calc(50% - 720px)) 56px / min(513px,100%) auto;opacity:.24}
+.memory::before{content:"";position:absolute;inset:0;z-index:-1;background:url(assets/memory-star-bright.png) no-repeat max(0px,calc(50% - 720px)) 56px / min(513px,100%) auto;opacity:.48}
 .readable .memory::before{display:none}
