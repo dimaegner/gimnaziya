@@ -97,7 +97,6 @@ life.addEventListener('pointerleave', () => {
 
 
 const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
-const headerPause = document.querySelector('#header-motion');
 const portraitImages = [...document.querySelectorAll('.memory-portraits img')];
 const alternatePortraits = [
     ['assets/memory-portrait-4.jpg', 'Акатьев Александр Иванович'],
@@ -108,21 +107,6 @@ let portraitsInView = false;
 let portraitsChanged = false;
 let portraitTimer;
 let portraitChanging = false;
-
-function motionPaused(button) {
-  return button.getAttribute('aria-pressed') === 'true';
-}
-
-function bindMotionToggle(button, update) {
-  button.addEventListener('click', () => {
-    button.setAttribute('aria-pressed', String(!motionPaused(button)));
-    update();
-  });
-}
-
-bindMotionToggle(headerPause, () => {
-  document.querySelector('.header-pattern').classList.toggle('motion-paused', motionPaused(headerPause));
-});
 
 function canChangePortraits() {
   return portraitsInView && !document.hidden && !motionPreference.matches && !portraitsChanged;
@@ -161,7 +145,6 @@ async function changePortraitBatch() {
 }
 
 function updateMotionPreference() {
-  headerPause.hidden = motionPreference.matches;
   schedulePortraitChange();
 }
 

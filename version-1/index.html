@@ -5,8 +5,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Гимназия № 1 города Тюмени</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&amp;family=Lora:wght@600&amp;display=swap">
-<link rel="stylesheet" href="style.css?rev=motion-wave">
-<script defer src="home.js?rev=motion-wave"></script>
+<link rel="stylesheet" href="style.css?rev=header-clean">
+<script defer src="home.js?rev=header-clean"></script>
 </head>
 <body>
 <a class="skip-link" href="#main-content">Перейти к содержанию</a>
@@ -15,7 +15,6 @@
 <style>
   @media (prefers-reduced-motion: no-preference) {
     .header-pattern .diamond { animation: diamond-opacity var(--duration) ease-in-out var(--delay) infinite both; }
-    .header-pattern.motion-paused .diamond { animation-play-state: paused; }
   }
   @keyframes diamond-opacity {
     0%, 24%, 100% { opacity: var(--base); }
@@ -98,7 +97,6 @@
 </defs>
 </svg>
 </div>
-<button class="motion-toggle" id="header-motion" type="button" aria-pressed="false" hidden>Пауза анимации узора</button>
   <div class="container brand-row"><a href="./"><img src="assets/brand.png" alt="Гимназия № 1 города Тюмени"></a><img src="assets/badge.png" alt="Лучшие школы России. Топ-500"></div>
   <div class="container utility">
     <nav aria-label="Быстрые переходы"><a href="./">Главная</a><a href="#news">Новости</a><a href="#contacts">Контакты</a></nav>

@@ -183,7 +183,4 @@ html.readable.large-text{font-size:200%}
 .header-pattern svg{position:absolute;left:50%;transform:translateX(-50%);width:1920px;height:545px;max-width:none}
 .readable .masthead{background:#fff}
 .readable .header-pattern{display:none}
-.motion-toggle{border:1px solid currentColor;border-radius:6px;background:transparent;color:inherit;padding:5px 10px;font-size:.875rem}
-.motion-toggle[aria-pressed="true"]{text-decoration:underline}
-#header-motion{position:absolute;top:10px;right:var(--gutter)}
 
